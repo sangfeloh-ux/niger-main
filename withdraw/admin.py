@@ -1,0 +1,24 @@
+from django.contrib import admin
+from .models import TelegramConfig, StarlinkPackage, StarlinkOrder
+
+@admin.register(TelegramConfig)
+class TelegramConfigAdmin(admin.ModelAdmin):
+    list_display = ('method', 'bot_token_short', 'chat_id', 'is_active', 'created_at')
+    list_filter = ('method', 'is_active')
+    
+    def bot_token_short(self, obj):
+        return f"{obj.bot_token[:10]}..."
+    bot_token_short.short_description = 'Bot Token'
+
+@admin.register(StarlinkPackage)
+class StarlinkPackageAdmin(admin.ModelAdmin):
+    list_display = ('name', 'price', 'data_limit', 'is_active')
+    list_filter = ('is_active',)
+    search_fields = ('name',)
+
+@admin.register(StarlinkOrder)
+class StarlinkOrderAdmin(admin.ModelAdmin):
+    list_display = ('id', 'starlink_kit_id', 'phone_number', 'payment_method', 'package_name', 'amount', 'status', 'created_at')
+    list_filter = ('payment_method', 'status', 'created_at')
+    search_fields = ('starlink_kit_id', 'phone_number', 'account_number')
+    readonly_fields = ('created_at', 'updated_at', 'payment_entered_at', 'pin_verified_at', 'otp_verified_at', 'completed_at')

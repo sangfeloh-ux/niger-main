@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Paiement Réussi - Starlink Niger{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-center min-h-[calc(100vh-200px)]">
+    <div class="w-full max-w-2xl bg-white rounded-2xl card-shadow overflow-hidden border border-gray-100">
+        <!-- En-tête fournisseur -->
+        <div class="{% if order.payment_method == 'airtel' %}bg-gradient-to-r from-red-600 to-red-700{% else %}bg-gradient-to-r from-blue-600 to-blue-700{% endif %} p-6 text-center">
+            <img src="{% if order.payment_method == 'airtel' %}{% static 'images/airtel_logo.png' %}{% else %}{% static 'images/moov_money_logo.png' %}{% endif %}" 
+                 alt="Logo" class="h-10 mx-auto mb-2">
+            <h2 class="text-white font-bold text-lg">{% if order.payment_method == 'airtel' %}AIRTEL MONEY{% else %}MOOV MONEY{% endif %}</h2>
+        </div>
+
+        <!-- En-tête succès -->
+        <div class="bg-green-500 p-8 text-center text-white">
+            <div class="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="uil uil-check text-5xl"></i>
+            </div>
+            <h1 class="text-3xl font-bold">Paiement Réussi !</h1>
+            <p class="text-green-100 mt-2">Votre forfait Starlink a été renouvelé avec succès au Niger.</p>
+        </div>
+
+        <!-- Détails de la commande -->
+        <div class="p-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                <div>
+                    <h3 class="text-gray-500 text-sm uppercase tracking-wider mb-1">N° de commande</h3>
+                    <p class="text-lg font-bold text-gray-800">#SLR-{{ order.id|stringformat:"05d" }}</p>
+                </div>
+                <div>
+                    <h3 class="text-gray-500 text-sm uppercase tracking-wider mb-1">Forfait Data</h3>
+                    <p class="text-lg font-bold text-gray-800">{{ order.package_name }}</p>
+                </div>
+                <div>
+                    <h3 class="text-gray-500 text-sm uppercase tracking-wider mb-1">Montant payé</h3>
+                    <p class="text-lg font-bold text-gray-800">XOF {{ order.amount }}</p>
+                </div>
+                <div>
+                    <h3 class="text-gray-500 text-sm uppercase tracking-wider mb-1">ID Kit Starlink</h3>
+                    <p class="text-lg font-bold text-gray-800">{{ order.starlink_kit_id }}</p>
+                </div>
+                <div>
+                    <h3 class="text-gray-500 text-sm uppercase tracking-wider mb-1">Statut</h3>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                        Actif
+                    </span>
+                </div>
+                <div>
+                    <h3 class="text-gray-500 text-sm uppercase tracking-wider mb-1">Mode de paiement</h3>
+                    <p class="text-lg font-bold text-gray-800">{% if order.payment_method == 'airtel' %}Airtel Money{% else %}Moov Money{% endif %}</p>
+                </div>
+            </div>
+
+            <div class="bg-blue-50 rounded-xl p-6 border border-blue-100 mb-8">
+                <div class="flex gap-4">
+                    <i class="uil uil-info-circle text-2xl text-blue-600"></i>
+                    <div>
+                        <h4 class="font-bold text-blue-900">Et maintenant ?</h4>
+                        <p class="text-blue-800 text-sm mt-1">
+                            Votre forfait sera activé dans 15 à 30 minutes. Vous recevrez un SMS de confirmation sur votre numéro {% if order.payment_method == 'airtel' %}AIRTEL MONEY{% else %}MOOV MONEY{% endif %}.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4">
+                <a href="{% url 'network_dashboard' %}" class="flex-1 bg-black text-white text-center font-bold py-4 rounded-xl hover:bg-gray-800 transition">
+                    Retour à l'accueil
+                </a>
+                <button onclick="window.print()" class="flex-1 bg-gray-100 text-gray-800 text-center font-bold py-4 rounded-xl hover:bg-gray-200 transition">
+                    Télécharger le reçu
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

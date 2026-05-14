@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Statut Réseau - Starlink Niger{% endblock %}
+
+{% block content %}
+<div class="pb-28 space-y-6">
+    
+    <!-- Bouton Choisir un forfait -->
+    <div class="relative overflow-hidden bg-white rounded-3xl p-1 card-shadow">
+        <a href="{% url 'plans_page' %}" 
+                class="w-full bg-gradient-to-r from-blue-400 via-blue-500 to-blue-600 hover:from-blue-500 hover:to-blue-700 text-white font-black py-5 rounded-2xl transition-all transform active:scale-95 flex items-center justify-center gap-3 shadow-xl">
+            <i class="uil uil-shopping-bag text-2xl"></i>
+            <span class="text-lg uppercase tracking-wider">Choisir votre forfait</span>
+        </a>
+    </div>
+
+    <!-- Carte d'informations sur le service -->
+    <div class="bg-gradient-to-br from-gray-900 to-black text-white p-6 sm:p-8 rounded-3xl card-shadow relative overflow-hidden">
+        <div class="flex items-center justify-between mb-4 relative z-10">
+            <div>
+                <p class="text-blue-400 text-xs sm:text-sm font-semibold uppercase tracking-widest">
+                    Informations sur le service
+                </p>
+                <h1 class="text-2xl sm:text-3xl font-black mt-2">Starlink Niger</h1>
+            </div>
+            <div class="w-16 h-16 sm:w-20 sm:h-20 bg-blue-600 bg-opacity-20 rounded-full flex items-center justify-center">
+                <div class="w-12 h-12 bg-blue-900 rounded-full opacity-50"></div>
+            </div>
+        </div>
+        <p class="text-gray-400 text-sm relative z-10">
+            Sélectionnez un forfait pour activer l'internet satellite haut débit au Niger.
+        </p>
+    </div>
+
+    <!-- Grille de statistiques -->
+    <div class="grid grid-cols-2 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-6 card-shadow border border-gray-100">
+            <div class="flex items-center justify-between mb-3">
+                <p class="text-gray-600 text-xs font-bold uppercase tracking-widest">Téléchargement</p>
+                <i class="uil uil-arrow-down text-blue-600 text-lg sm:text-xl"></i>
+            </div>
+            <p class="text-2xl sm:text-3xl font-black text-gray-900" id="download-speed">124.42</p>
+            <p class="text-gray-500 text-xs mt-1">Mbps</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-6 card-shadow border border-gray-100">
+            <div class="flex items-center justify-between mb-3">
+                <p class="text-gray-600 text-xs font-bold uppercase tracking-widest">Envoi</p>
+                <i class="uil uil-arrow-up text-green-600 text-lg sm:text-xl"></i>
+            </div>
+            <p class="text-2xl sm:text-3xl font-black text-gray-900" id="upload-speed">33.08</p>
+            <p class="text-gray-500 text-xs mt-1">Mbps</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-6 card-shadow border border-gray-100">
+            <div class="flex items-center justify-between mb-3">
+                <p class="text-gray-600 text-xs font-bold uppercase tracking-widest">Ping</p>
+            </div>
+            <p class="text-2xl sm:text-3xl font-black text-gray-900" id="ping">22</p>
+            <p class="text-gray-500 text-xs mt-1">ms</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-6 card-shadow border border-gray-100">
+            <div class="flex items-center justify-between mb-3">
+                <p class="text-gray-600 text-xs font-bold uppercase tracking-widest">Jitter</p>
+            </div>
+            <p class="text-2xl sm:text-3xl font-black text-gray-900" id="jitter">4</p>
+            <p class="text-gray-500 text-xs mt-1">ms</p>
+        </div>
+    </div>
+
+    <!-- Carte d'utilisation des données -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 card-shadow border border-gray-100">
+        <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+                <i class="uil uil-database text-blue-600 text-2xl"></i>
+                <h3 class="text-lg font-bold text-gray-900">Utilisation des données</h3>
+            </div>
+            <span class="text-xs font-semibold text-gray-600 bg-gray-100 px-3 py-1 rounded-full" id="data-percentage">20%</span>
+        </div>
+        
+        <div class="w-full bg-gray-200 rounded-full h-3 mb-3 overflow-hidden">
+            <div class="bg-gradient-to-r from-blue-500 to-blue-600 h-full rounded-full transition-all duration-500" id="data-progress" style="width: 20%"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Navigation inférieure -->
+<nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-2xl z-40">
+    <div class="max-w-7xl mx-auto px-2 sm:px-4 py-2 sm:py-3 flex justify-around items-center">
+        <a href="{% url 'network_dashboard' %}" class="flex flex-col items-center gap-1 text-blue-600 transition-all">
+            <i class="uil uil-wifi text-2xl"></i>
+            <span class="text-xs font-semibold">Statut</span>
+        </a>
+        
+        <a href="{% url 'plans_page' %}" class="flex flex-col items-center gap-1 text-gray-600 hover:text-blue-600 transition-all">
+            <i class="uil uil-shopping-bag text-2xl"></i>
+            <span class="text-xs font-semibold">Forfaits</span>
+        </a>
+        
+        <a href="#" class="flex flex-col items-center gap-1 text-gray-600 hover:text-blue-600 transition-all">
+            <i class="uil uil-setting text-2xl"></i>
+            <span class="text-xs font-semibold">Paramètres</span>
+        </a>
+    </div>
+</nav>
+{% endblock %}

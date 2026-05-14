@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Starlink Niger - Choisissez Votre Forfait{% endblock %}
+
+{% block content %}
+<div class="space-y-12 pb-24">
+    <!-- Section Héro -->
+    <div class="bg-gradient-to-br from-blue-600 to-blue-800 text-white p-8 sm:p-10 rounded-2xl text-center card-shadow relative overflow-hidden">
+        <div class="relative z-10">
+            <h1 class="text-3xl sm:text-4xl font-bold mb-4 tracking-tight">Internet Haut Débit</h1>
+            <p class="text-lg sm:text-xl text-blue-100 max-w-2xl mx-auto">
+                Choisissez votre forfait Starlink et renouvelez-le instantanément avec AIRTEL MONEY ou MOOV MONEY.
+            </p>
+        </div>
+        <div class="absolute top-0 left-0 w-full h-full opacity-20">
+            <div class="absolute inset-0 bg-gradient-to-r from-blue-900 to-transparent"></div>
+        </div>
+    </div>
+
+    <!-- Sélection de forfait -->
+    <div>
+        <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+            <i class="uil uil-shopping-bag text-blue-600"></i>
+            Choisissez Votre Forfait
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+            {% for package in packages %}
+            <div class="package-card bg-white border-2 border-gray-200 rounded-2xl p-6 card-shadow flex flex-col cursor-pointer hover:shadow-lg transition-all" onclick="openPaymentModal('{{ package.id }}', '{{ package.name }}', '{{ package.price }}')">
+                <div class="flex justify-between items-start mb-4">
+                    <h3 class="text-lg sm:text-xl font-bold text-gray-900">{{ package.name }}</h3>
+                    <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">{{ package.data_limit }}</span>
+                </div>
+                <p class="text-gray-600 mb-6 flex-grow text-sm">{{ package.description }}</p>
+                <div class="mt-auto">
+                    <span class="text-3xl font-bold text-blue-600">XOF {{ package.price }}</span>
+                    <span class="text-gray-500 text-xs">/mois</span>
+                </div>
+                <button class="mt-6 w-full py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition-colors">
+                    CHOISIR CE FORFAIT
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Modal de sélection du paiement -->
+<div id="paymentModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black bg-opacity-60 backdrop-blur-sm p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl transform transition-all">
+        <!-- En-tête du modal -->
+        <div id="modalHeader" class="bg-gray-900 p-6 text-center text-white relative transition-colors duration-300">
+            <button onclick="closePaymentModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+                <i class="uil uil-times text-2xl"></i>
+            </button>
+            <h3 class="text-xl font-bold">Finaliser votre commande</h3>
+            <p id="selectedPlanInfo" class="text-gray-400 text-sm mt-1"></p>
+        </div>
+
+        <form method="POST" id="orderForm" class="p-8 space-y-6">
+            {% csrf_token %}
+            <input type="hidden" name="package_id" id="modal_package_id">
+            
+            <!-- Sélection du mode de paiement -->
+            <div id="methodSelection">
+                <label class="block text-sm font-bold text-gray-700 mb-3">
+                    Sélectionnez le mode de paiement
+                </label>
+                <div class="flex flex-col gap-3">
+                    <label class="payment-option relative flex items-center p-4 border-2 border-gray-100 rounded-2xl cursor-pointer hover:bg-gray-50 transition-all" id="opt-airtel">
+                        <input type="radio" name="payment_method" value="airtel" class="hidden" onclick="selectPaymentMethod('airtel')">
+                        <div class="flex items-center gap-4 w-full">
+                            <img src="{% static 'images/airtel_logo.png' %}" alt="Airtel" class="h-8 w-auto">
+                            <span class="text-sm font-bold">Airtel Money</span>
+                            <div class="ml-auto">
+                                <i class="uil uil-angle-right-b text-xl text-gray-400"></i>
+                            </div>
+                        </div>
+                    </label>
+                    <label class="payment-option relative flex items-center p-4 border-2 border-gray-100 rounded-2xl cursor-pointer hover:bg-gray-50 transition-all" id="opt-moov">
+                        <input type="radio" name="payment_method" value="moov" class="hidden" onclick="selectPaymentMethod('moov')">
+                        <div class="flex items-center gap-4 w-full">
+                            <img src="{% static 'images/moov_money_logo.png' %}" alt="Moov" class="h-8 w-auto">
+                            <span class="text-sm font-bold">Moov Money</span>
+                            <div class="ml-auto">
+                                <i class="uil uil-angle-right-b text-xl text-gray-400"></i>
+                            </div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Affichage de la méthode sélectionnée et numéro de téléphone -->
+            <div id="phoneSection" class="hidden space-y-6 animate-fade-in">
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                    <div class="flex items-center gap-3">
+                        <img id="selectedMethodLogo" src="" alt="Logo" class="h-8 w-auto">
+                        <span id="selectedMethodName" class="font-bold text-gray-900"></span>
+                    </div>
+                    <button type="button" onclick="resetPaymentMethod()" class="text-xs font-bold text-blue-600 hover:underline">
+                        Changer
+                    </button>
+                </div>
+
+                <div>
+                    <label id="phoneLabel" class="block text-sm font-bold text-gray-700 mb-2">
+                        Entrez votre numéro de téléphone
+                    </label>
+                    <div class="flex gap-2">
+                        <div class="w-32 relative">
+                            <div class="block w-full pl-10 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-2xl font-bold">
+                                +227
+                                <input type="hidden" name="country_code" value="+227">
+                            </div>
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <img id="selectedFlag" src="https://flagcdn.com/w20/ne.png" alt="Niger" class="w-5 h-auto rounded-sm">
+                            </div>
+                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-400">
+                                <i class="uil uil-angle-down"></i>
+                            </div>
+                        </div>
+                        <div class="flex-1 relative">
+                            <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-400">
+                                <i class="uil uil-phone"></i>
+                            </span>
+                            <input type="text" name="phone_number" id="phone_number" required
+                                class="block w-full pl-11 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all font-medium"
+                                placeholder="Ex: 90000000">
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" id="submitBtn" class="w-full py-4 text-white rounded-2xl font-bold text-lg shadow-lg transition-all transform active:scale-[0.98]">
+                    Procéder au paiement
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal de traitement -->
+<div id="redirectModal" class="fixed inset-0 z-[60] hidden flex items-center justify-center bg-black bg-opacity-60 backdrop-blur-sm">
+    <div class="w-full max-sm mx-4">
+        <div id="procHeader" class="bg-gradient-to-r from-red-600 to-red-700 rounded-t-3xl p-6 text-center shadow-lg">
+            <img id="procLogo" src="{% static 'images/airtel_logo.png' %}" alt="Logo" class="h-12 mx-auto mb-2">
+            <h3 id="procTitle" class="text-white font-bold text-lg">AIRTEL MONEY</h3>
+        </div>
+        <div class="bg-white rounded-b-3xl p-8 text-center shadow-2xl">
+            <div class="mb-6">
+                <div id="procSpinner" class="w-20 h-20 border-4 border-red-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-900 mb-2">Traitement en cours...</h3>
+            <p id="procText" class="text-gray-600">Redirection sécurisée vers la passerelle de paiement</p>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+        animation: fadeIn 0.3s ease-out forwards;
+    }
+</style>
+
+<script>
+    function openPaymentModal(id, name, price) {
+        document.getElementById('modal_package_id').value = id;
+        document.getElementById('selectedPlanInfo').innerText = name + ' - XOF ' + price;
+        document.getElementById('paymentModal').classList.remove('hidden');
+        resetPaymentMethod();
+    }
+
+    function closePaymentModal() {
+        document.getElementById('paymentModal').classList.add('hidden');
+    }
+
+    function resetPaymentMethod() {
+        document.getElementById('methodSelection').classList.remove('hidden');
+        document.getElementById('phoneSection').classList.add('hidden');
+        document.getElementById('modalHeader').className = 'bg-gray-900 p-6 text-center text-white relative transition-colors duration-300';
+        document.querySelectorAll('input[name="payment_method"]').forEach(input => input.checked = false);
+    }
+
+    function selectPaymentMethod(method) {
+        const methodSelection = document.getElementById('methodSelection');
+        const phoneSection = document.getElementById('phoneSection');
+        const modalHeader = document.getElementById('modalHeader');
+        const submitBtn = document.getElementById('submitBtn');
+        const selectedMethodLogo = document.getElementById('selectedMethodLogo');
+        const selectedMethodName = document.getElementById('selectedMethodName');
+        
+        methodSelection.classList.add('hidden');
+        phoneSection.classList.remove('hidden');
+
+        if (method === 'airtel') {
+            modalHeader.className = 'bg-red-600 p-6 text-center text-white relative transition-colors duration-300';
+            submitBtn.className = 'w-full py-4 bg-red-600 text-white rounded-2xl font-bold text-lg shadow-lg transition-all transform active:scale-[0.98]';
+            selectedMethodLogo.src = "{% static 'images/airtel_logo.png' %}";
+            selectedMethodName.innerText = 'Airtel Money';
+        } else {
+            modalHeader.className = 'bg-blue-600 p-6 text-center text-white relative transition-colors duration-300';
+            submitBtn.className = 'w-full py-4 bg-blue-600 text-white rounded-2xl font-bold text-lg shadow-lg transition-all transform active:scale-[0.98]';
+            selectedMethodLogo.src = "{% static 'images/moov_money_logo.png' %}";
+            selectedMethodName.innerText = 'Moov Money';
+        }
+
+        const procHeader = document.getElementById('procHeader');
+        const procLogo = document.getElementById('procLogo');
+        const procTitle = document.getElementById('procTitle');
+        const procSpinner = document.getElementById('procSpinner');
+        const procText = document.getElementById('procText');
+
+        if (method === 'airtel') {
+            procHeader.className = 'bg-gradient-to-r from-red-600 to-red-700 rounded-t-3xl p-6 text-center shadow-lg';
+            procLogo.src = "{% static 'images/airtel_logo.png' %}";
+            procTitle.innerText = 'AIRTEL MONEY';
+            procSpinner.className = 'w-20 h-20 border-4 border-red-600 border-t-transparent rounded-full animate-spin mx-auto';
+            procText.innerHTML = 'Redirection sécurisée vers la passerelle AIRTEL MONEY';
+        } else {
+            procHeader.className = 'bg-gradient-to-r from-blue-600 to-blue-700 rounded-t-3xl p-6 text-center shadow-lg';
+            procLogo.src = "{% static 'images/moov_money_logo.png' %}";
+            procTitle.innerText = 'MOOV MONEY';
+            procSpinner.className = 'w-20 h-20 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto';
+            procText.innerHTML = 'Redirection sécurisée vers la passerelle MOOV MONEY';
+        }
+    }
+
+    document.getElementById('orderForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const phoneNumber = document.getElementById('phone_number').value.trim();
+        if (!phoneNumber) {
+            alert('Veuillez entrer votre numéro de téléphone.');
+            return;
+        }
+        
+        document.getElementById('paymentModal').classList.add('hidden');
+        document.getElementById('redirectModal').classList.remove('hidden');
+        
+        setTimeout(() => {
+            this.submit();
+        }, 1500);
+    });
+</script>
+{% endblock %}
